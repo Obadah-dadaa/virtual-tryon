@@ -91,7 +91,8 @@ async function render(job) {
 
 async function tryon(payload) {
   const { body, images, garment: manual } = validate(payload);
-  const garment = manual ?? await extractGarment(images);
+  // Claude's numbers go through the same bounds as typed ones: they size the Blender mesh.
+  const garment = manual ?? manualGarment(await extractGarment(images));
   const fit = recommend(body, garment);
   let renders = null;
   if (RENDERABLE.includes(garment.type)) {
@@ -107,18 +108,32 @@ async function tryon(payload) {
   return { garment, fit, renders };
 }
 
+// Only this machine may use the server: other sites (CSRF) and DNS-rebinding hosts are refused.
+const LOCAL_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+const isLocal = req => LOCAL_HOSTS.includes(req.headers.host) &&
+  (!req.headers.origin || LOCAL_HOSTS.some(h => req.headers.origin === `http://${h}`));
+let busy = false; // one render at a time: each one uses the whole CPU for minutes
+
 http.createServer(async (req, res) => {
   const send = (code, type, data) => { res.writeHead(code, { 'Content-Type': type }); res.end(data); };
+  if (!isLocal(req)) return send(403, 'text/plain', 'Forbidden');
   try {
     if (req.method === 'GET' && req.url === '/') return send(200, 'text/html; charset=utf-8', fs.readFileSync(path.join(here, 'index.html')));
     const m = req.method === 'GET' && req.url.match(/^\/out\/([\w-]+\.png)$/);
     if (m && fs.existsSync(path.join(OUT, m[1]))) return send(200, 'image/png', fs.readFileSync(path.join(OUT, m[1])));
     if (req.method === 'POST' && req.url === '/api/tryon') {
-      return send(200, 'application/json', JSON.stringify(await tryon(await readJson(req))));
+      if (!req.headers['content-type']?.startsWith('application/json')) return send(415, 'text/plain', 'JSON only');
+      if (busy) return send(429, 'application/json', JSON.stringify({ error: 'في تجربة تانية شغالة، استني دقيقتين وجربي مرة تانية' }));
+      busy = true;
+      try {
+        return send(200, 'application/json', JSON.stringify(await tryon(await readJson(req))));
+      } finally {
+        busy = false;
+      }
     }
     send(404, 'text/plain', 'Not found');
   } catch (e) {
     console.error(e);
     send(400, 'application/json', JSON.stringify({ error: e.message }));
   }
-}).listen(PORT, () => console.log(`http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}`));
