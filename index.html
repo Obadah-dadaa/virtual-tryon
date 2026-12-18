@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جرّبي القطعة</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; }
+  form { display: grid; gap: 16px; background: #f7f7f8; padding: 20px; border-radius: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  input[type=number] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  #drop { border: 2px dashed #bbb; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; background: #fff; }
+  #thumbs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  #thumbs img { height: 90px; border-radius: 6px; }
+  button { padding: 12px; font-size: 17px; border: 0; border-radius: 8px; background: #2b4c8c; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #error { color: #b00020; }
+  .result { margin-top: 24px; }
+  .renders { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .renders img { width: 100%; border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+  .tight { color: #c62828; font-weight: bold; } .ok { color: #2e7d32; font-weight: bold; } .loose { color: #b07d00; font-weight: bold; }
+  .size { font-size: 28px; font-weight: bold; }
+  .note { background: #fff8e1; border-right: 4px solid #f0b400; padding: 10px 14px; }
+  .legend span { margin-inline-end: 14px; }
+  .modes { display: flex; gap: 20px; font-size: 16px; }
+  .modes label { display: flex; gap: 6px; align-items: center; font-size: 16px; }
+  select, input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  input[type=color] { width: 100%; height: 40px; border: 1px solid #ccc; border-radius: 8px; }
+  #sizes input { width: 100%; box-sizing: border-box; padding: 6px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
+  #sizes td, #sizes th { padding: 4px; }
+  .hint { color: #666; font-size: 14px; margin: 8px 0 4px; }
+  button.secondary { background: #e4e6eb; color: #222; padding: 8px 14px; font-size: 15px; }
+</style>
+</head>
+<body>
+<h1>جرّبي القطعة على مانيكان بقياساتك</h1>
+<p class="sub">دخّلي قياساتك، وحطي سكرين شوت للقطعة. إذا في جدول مقاسات، حطي صورته كمان لتطلع النتيجة أدق.</p>
+
+<form id="form">
+  <div class="grid">
+    <label>الطول (سم)<input type="number" name="height" required min="120" max="220" value="165"></label>
+    <label>الصدر (سم)<input type="number" name="bust" required min="50" max="200"></label>
+    <label>الخصر (سم)<input type="number" name="waist" required min="40" max="200"></label>
+    <label>الورك (سم)<input type="number" name="hips" required min="50" max="220"></label>
+    <label>عرض الكتف (سم، اختياري)<input type="number" name="shoulder" min="25" max="70"></label>
+  </div>
+  <div class="modes" role="radiogroup" aria-label="طريقة إدخال القطعة">
+    <label><input type="radio" name="mode" value="shot" checked> سكرين شوت</label>
+    <label><input type="radio" name="mode" value="manual"> إدخال يدوي</label>
+  </div>
+  <div id="manual" hidden>
+    <div class="grid">
+      <label>نوع القطعة<select id="g_type">
+        <option value="dress">فستان</option><option value="top">بلوزة</option><option value="skirt">تنورة</option><option value="pants">بنطلون</option>
+      </select></label>
+      <label>الكم<select id="g_sleeve">
+        <option value="none">بلا كم</option><option value="short" selected>قصير</option><option value="elbow">للكوع</option>
+        <option value="three_quarter">تلت أرباع</option><option value="long">طويل</option>
+      </select></label>
+      <label>اللون<input type="color" id="g_color" value="#2b4c8c"></label>
+      <label>القماش<input type="text" id="g_fabric" placeholder="مثلاً 95% قطن، 5% إيلاستين"></label>
+      <label>بيمط؟<select id="g_stretch">
+        <option value="none">ما بيمط</option><option value="low">شوي</option><option value="high">كتير</option>
+      </select></label>
+      <label>طول القطعة (سم، اختياري)<input type="number" id="g_length" min="10" max="200"></label>
+      <label>الجدول فيه قياسات<select id="g_chart">
+        <option value="body">الجسم</option><option value="garment">القطعة نفسها</option>
+      </select></label>
+    </div>
+    <p class="hint">جدول المقاسات بالسنتي (المحيط كامل). خلّي الخانة فاضية إذا مش موجودة.</p>
+    <table id="sizes">
+      <tr><th>المقاس</th><th>الصدر</th><th>الخصر</th><th>الورك</th><th>الطول</th></tr>
+    </table>
+    <button type="button" id="addRow" class="secondary">+ ضيف مقاس</button>
+  </div>
+  <div id="drop" tabindex="0">
+    اضغطي لتختاري الصور، أو اسحبيها لهون، أو الصقيها بـ Ctrl+V (لحد 4 صور)
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div id="thumbs"></div>
+  </div>
+  <button id="go">جرّبي القطعة</button>
+  <div id="error"></div>
+</form>
+
+<div id="result" class="result"></div>
+
+<script>
+const images = [];
+const $ = id => document.getElementById(id);
+const AREA = { bust: 'الصدر', waist: 'الخصر', hips: 'الورك' };
+const STATUS = { tight: 'ضيقة', ok: 'مناسبة', loose: 'واسعة' };
+const STRETCH = { none: 'ما بتمط', low: 'بتمط شوي', high: 'بتمط كتير' };
+
+function addFiles(files) {
+  for (const f of files) {
+    if (!f.type.startsWith('image/') || images.length >= 4) continue;
+    const r = new FileReader();
+    r.onload = () => {
+      images.push({ media_type: f.type, data: r.result.split(',')[1] });
+      const img = document.createElement('img'); img.src = r.result; img.alt = 'صورة القطعة';
+      $('thumbs').append(img);
+    };
+    r.readAsDataURL(f);
+  }
+}
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => addFiles(e.target.files);
+$('drop').ondragover = e => e.preventDefault();
+$('drop').ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files); };
+document.onpaste = e => addFiles([...e.clipboardData.items].map(i => i.getAsFile()).filter(Boolean));
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const TYPE_NAME = { dress: 'فستان', top: 'بلوزة', skirt: 'تنورة', pants: 'بنطلون' };
+const manualMode = () => document.querySelector('[name=mode]:checked').value === 'manual';
+document.querySelectorAll('[name=mode]').forEach(r => r.onchange = () => {
+  $('manual').hidden = !manualMode(); $('drop').hidden = manualMode();
+});
+
+function addRow(label = '') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input aria-label="المقاس" value="${label}"></td>` +
+    ['الصدر', 'الخصر', 'الورك', 'الطول'].map(n => `<td><input type="number" min="10" max="300" aria-label="${n}"></td>`).join('');
+  $('sizes').append(tr);
+}
+['S', 'M', 'L'].forEach(addRow);
+$('addRow').onclick = () => addRow();
+
+function manualGarment() {
+  const num = el => el.value === '' ? null : Number(el.value);
+  const sizes = [...$('sizes').querySelectorAll('tr')].slice(1).map(tr => tr.querySelectorAll('input'))
+    .filter(i => i[0].value.trim())
+    .map(i => ({ label: i[0].value.trim(), bust_cm: num(i[1]), waist_cm: num(i[2]), hips_cm: num(i[3]), length_cm: num(i[4]) }));
+  const type = $('g_type').value;
+  return {
+    type, name: TYPE_NAME[type], color_hex: $('g_color').value,
+    sleeve: ['skirt', 'pants'].includes(type) ? 'none' : $('g_sleeve').value,
+    fabric: $('g_fabric').value.trim() || null, stretch: $('g_stretch').value,
+    length_cm: num($('g_length')), chart_kind: sizes.length ? $('g_chart').value : 'unknown', sizes, notes: '',
+  };
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('error').textContent = '';
+  if (!manualMode() && !images.length) { $('error').textContent = 'حطي صورة وحدة للقطعة على الأقل'; return; }
+  const body = Object.fromEntries(['height', 'bust', 'waist', 'hips', 'shoulder']
+    .map(k => [k, $('form').elements[k].value]).filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]));
+  const payload = manualMode() ? { body, garment: manualGarment() } : { body, images };
+  $('go').disabled = true; $('go').textContent = 'عم نلبّس القطعة للمانيكان… (تقريباً دقيقتين)';
+  try {
+    const res = await fetch('/api/tryon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    show(data);
+  } catch (err) {
+    $('error').textContent = err.message;
+  } finally {
+    $('go').disabled = false; $('go').textContent = 'جرّبي القطعة';
+  }
+};
+
+function show({ garment: g, fit, renders }) {
+  const rec = fit.recommended;
+  const rows = rec ? Object.entries(rec.areas).map(([k, a]) =>
+    `<tr><td>${AREA[k]}</td><td>${a.garment_cm} سم</td><td>${a.ease_cm > 0 ? '+' : ''}${a.ease_cm} سم</td><td class="${a.status}">${STATUS[a.status]}</td></tr>`).join('') : '';
+  $('result').innerHTML = `
+    <h2>${esc(g.name)}</h2>
+    <p>القماش: ${esc(g.fabric ?? 'مش مكتوب')} · ${STRETCH[g.stretch]}${g.length_cm ? ` · الطول ${Math.round(g.length_cm)} سم` : ''}</p>
+    ${rec ? `<p>المقاس المنصوح فيه: <span class="size">${esc(rec.size)}</span></p>
+      ${fit.allTight ? '<p class="note">حتى أكبر مقاس بالجدول رح يكون ضيق عليكي.</p>' : ''}
+      <table><tr><th>المنطقة</th><th>قياس القطعة</th><th>الفرق عن جسمك</th><th>النتيجة</th></tr>${rows}</table>`
+      : '<p class="note">ما لقينا جدول مقاسات بالصور، فالنتيجة تقديرية. حطي صورة جدول المقاسات لتطلع أدق.</p>'}
+    ${renders ? `<div class="renders">
+        ${renders.real ? `<figure><img src="${renders.real}" alt="صورة واقعية للمانيكان لابس القطعة"><figcaption>صورة واقعية (ممكن الذكاء الاصطناعي يجمّلها شوي)</figcaption></figure>` : ''}
+        <figure><img src="${renders.look}" alt="المانيكان لابس القطعة"><figcaption>شكل القطعة عليكي (المحاكاة)</figcaption></figure>
+        <figure><img src="${renders.fit}" alt="خريطة الضيق والوسع"><figcaption class="legend">
+          <span class="ok">■ مناسبة</span><span class="tight">■ ضيقة</span><span class="loose">■ واسعة</span><span>□ ما في قياس (مثل الأكمام)</span></figcaption></figure>
+      </div>` : '<p class="note">رسم هالنوع من القطع على المانيكان لسا مش جاهز، بس المقاس فوق محسوب.</p>'}
+    ${g.notes ? `<p class="note">${esc(g.notes)}</p>` : ''}`;
+}
+</script>
+</body>
+</html>
