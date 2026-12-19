@@ -23,7 +23,7 @@ const BLENDER = process.env.BLENDER ?? findBlender();
 // Python env with SD-Turbo for the photo-like image; optional, skipped when not installed.
 const PYTHON = [path.join(here, '.venv', 'Scripts', 'python.exe'), path.join(here, '.venv', 'bin', 'python')].find(fs.existsSync);
 const PORT = Number(process.env.PORT ?? 5173);
-const RENDERABLE = ['dress', 'top', 'skirt'];
+const RENDERABLE = ['dress', 'top', 'jacket', 'skirt'];
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const LIMITS = { height: [120, 220], bust: [50, 200], waist: [40, 200], hips: [50, 220], shoulder: [25, 70] };
 const LABELS = { height: 'الطول', bust: 'الصدر', waist: 'الخصر', hips: 'الورك', shoulder: 'عرض الكتف' };
@@ -99,7 +99,8 @@ async function tryon(payload) {
     const row = fit.recommended ? garment.sizes.find(r => r.label === fit.recommended.size) : null;
     const circ = a => (row ? garmentCirc(row, a, garment) : null);
     renders = await render({
-      ...body, type: garment.type, color_hex: garment.color_hex, stretch: garment.stretch, sleeve: garment.sleeve,
+      ...body, type: garment.type, color_hex: garment.color_hex,
+      pattern: garment.pattern, pattern_hex: garment.pattern_hex, stretch: garment.stretch, sleeve: garment.sleeve,
       length_cm: row?.length_cm ?? garment.length_cm,
       garment: { bust: circ('bust'), waist: circ('waist'), hips: circ('hips') },
       status: Object.fromEntries(Object.entries(fit.recommended?.areas ?? {}).map(([k, v]) => [k, v.status])),

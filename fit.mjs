@@ -9,6 +9,7 @@ const LOOSE_MARGIN = 10;
 const AREAS_BY_TYPE = {
   dress: ['bust', 'waist', 'hips'],
   top: ['bust', 'waist'],
+  jacket: ['bust', 'waist'],
   skirt: ['waist', 'hips'],
   pants: ['waist', 'hips'],
   other: ['bust', 'waist', 'hips'],

@@ -27,9 +27,14 @@ def color_name(hex_):
 
 SLEEVES = {'none': 'sleeveless', 'short': 'short sleeves', 'elbow': 'elbow-length sleeves',
            'three_quarter': 'three-quarter sleeves', 'long': 'long sleeves'}
-garment = {'dress': 'dress', 'top': 'blouse', 'skirt': 'skirt', 'pants': 'trousers'}.get(spec['type'], 'garment')
-sleeve = SLEEVES.get(spec.get('sleeve'), '') if spec['type'] in ('dress', 'top') else ''
-prompt = (f"professional fashion photo of a white retail store mannequin wearing a {color_name(spec.get('color_hex', ''))} "
+garment = {'dress': 'dress', 'top': 'blouse', 'jacket': 'open blazer jacket', 'skirt': 'skirt',
+           'pants': 'trousers'}.get(spec['type'], 'garment')
+sleeve = SLEEVES.get(spec.get('sleeve'), '') if spec['type'] in ('dress', 'top', 'jacket') else ''
+PATTERNS = {'stripes': 'striped', 'checks': 'gingham check', 'houndstooth': 'houndstooth', 'dots': 'polka dot'}
+colors = color_name(spec.get('color_hex', ''))
+if spec.get('pattern') in PATTERNS:
+    colors = f"{colors} and {color_name(spec.get('pattern_hex') or '')} {PATTERNS[spec['pattern']]}".replace(' and  ', ' ')
+prompt = (f"professional fashion photo of a white retail store mannequin wearing a {colors} "
           f"{garment} with {sleeve}, realistic fabric texture and folds, soft studio lighting, "
           "light grey studio background, photorealistic, high detail").replace(' with ,', ',')
 

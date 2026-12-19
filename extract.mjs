@@ -12,9 +12,11 @@ const SizeRow = z.object({
 });
 
 export const GarmentSpec = z.object({
-  type: z.enum(['dress', 'top', 'skirt', 'pants', 'other']),
+  type: z.enum(['dress', 'top', 'jacket', 'skirt', 'pants', 'other']),
   name: z.string(),
   color_hex: z.string(),
+  pattern: z.enum(['solid', 'stripes', 'checks', 'houndstooth', 'dots', 'other']),
+  pattern_hex: z.string().nullable(),
   sleeve: z.enum(['none', 'short', 'elbow', 'three_quarter', 'long']),
   fabric: z.string().nullable(),
   stretch: z.enum(['none', 'low', 'high']),
@@ -26,9 +28,11 @@ export const GarmentSpec = z.object({
 
 const PROMPT = `These screenshots show one clothing item from an online store, and maybe its size chart and fabric details.
 Describe the item:
-- type: dress, top, skirt, pants or other.
+- type: dress, top, jacket (blazer, cardigan, coat or anything worn open at the front), skirt, pants or other.
 - name: a short Arabic description (e.g. "فستان قطن بكم قصير").
 - color_hex: its main color.
+- pattern: solid, stripes, checks (gingham/plaid), houndstooth, dots, or other (florals, prints).
+- pattern_hex: the pattern's second color, or null for solid.
 - sleeve: none (sleeveless/strapless), short, elbow, three_quarter or long. For skirts and pants use none.
 - fabric: the composition exactly as written, or null if not shown.
 - stretch: "high" if it has elastane/spandex/lycra or is knit/jersey, "low" for slight stretch, "none" for woven fabric without elastane. Guess from the photo only if nothing is written.

@@ -56,13 +56,18 @@
   <div id="manual" hidden>
     <div class="grid">
       <label>نوع القطعة<select id="g_type">
-        <option value="dress">فستان</option><option value="top">بلوزة</option><option value="skirt">تنورة</option><option value="pants">بنطلون</option>
+        <option value="dress">فستان</option><option value="top">بلوزة</option><option value="jacket">جاكيت</option><option value="skirt">تنورة</option><option value="pants">بنطلون</option>
       </select></label>
       <label>الكم<select id="g_sleeve">
         <option value="none">بلا كم</option><option value="short" selected>قصير</option><option value="elbow">للكوع</option>
         <option value="three_quarter">تلت أرباع</option><option value="long">طويل</option>
       </select></label>
       <label>اللون<input type="color" id="g_color" value="#2b4c8c"></label>
+      <label>النقشة<select id="g_pattern">
+        <option value="solid">سادة</option><option value="stripes">مقلّم</option><option value="checks">كاروه</option>
+        <option value="houndstooth">بيبي تشيك (Houndstooth)</option><option value="dots">منقّط</option><option value="other">نقشة تانية</option>
+      </select></label>
+      <label>لون النقشة<input type="color" id="g_pattern_color" value="#ffffff"></label>
       <label>القماش<input type="text" id="g_fabric" placeholder="مثلاً 95% قطن، 5% إيلاستين"></label>
       <label>بيمط؟<select id="g_stretch">
         <option value="none">ما بيمط</option><option value="low">شوي</option><option value="high">كتير</option>
@@ -117,7 +122,7 @@ document.onpaste = e => addFiles([...e.clipboardData.items].map(i => i.getAsFile
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const TYPE_NAME = { dress: 'فستان', top: 'بلوزة', skirt: 'تنورة', pants: 'بنطلون' };
+const TYPE_NAME = { dress: 'فستان', top: 'بلوزة', jacket: 'جاكيت', skirt: 'تنورة', pants: 'بنطلون' };
 const manualMode = () => document.querySelector('[name=mode]:checked').value === 'manual';
 document.querySelectorAll('[name=mode]').forEach(r => r.onchange = () => {
   $('manual').hidden = !manualMode(); $('drop').hidden = manualMode();
@@ -139,7 +144,8 @@ function manualGarment() {
     .map(i => ({ label: i[0].value.trim(), bust_cm: num(i[1]), waist_cm: num(i[2]), hips_cm: num(i[3]), length_cm: num(i[4]) }));
   const type = $('g_type').value;
   return {
-    type, name: TYPE_NAME[type], color_hex: $('g_color').value,
+    type, name: TYPE_NAME[type], color_hex: $('g_color').value, pattern: $('g_pattern').value,
+    pattern_hex: $('g_pattern').value === 'solid' ? null : $('g_pattern_color').value,
     sleeve: ['skirt', 'pants'].includes(type) ? 'none' : $('g_sleeve').value,
     fabric: $('g_fabric').value.trim() || null, stretch: $('g_stretch').value,
     length_cm: num($('g_length')), chart_kind: sizes.length ? $('g_chart').value : 'unknown', sizes, notes: '',
